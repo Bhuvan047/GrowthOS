@@ -1,0 +1,356 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GrowthOS v0.9 | Account Lab</title><style>
+:root{font:16px system-ui;color:#eef2f5;background:#111821;--muted:#b5c6ce;--line:#344553;--accent:#b6ef86}*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:28px 20px 50px}header{padding:25px 0;border-bottom:1px solid var(--line)}small{font-size:.82rem;color:var(--accent);font-weight:750;letter-spacing:.12em}h1{font-size:clamp(2rem,7vw,4rem);margin:.25em 0;letter-spacing:-.05em}h2,h3{margin:.15em 0 .5em}p{line-height:1.52;margin:.25em 0 .7em}.muted{color:var(--muted)}.controls,.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0}label{display:block;font-weight:700}select,button{background:#263649;border:1px solid #577389;padding:10px;border-radius:8px;color:#fff;font:inherit}select{width:100%;margin-top:7px}button{cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent)}section,.card{border:1px solid var(--line);border-radius:12px;background:#19242f;padding:18px}.chart{display:grid;gap:10px}.card{background:#1b2936}.top{border-color:#96cc6b}.score{color:var(--accent);font-weight:850;font-variant-numeric:tabular-nums}.meta{color:var(--muted);font-size:.92rem}.tag{display:inline-block;border:1px solid #567285;border-radius:30px;padding:3px 9px;color:#e2f5ff;font-size:.85rem;margin-right:6px}details{margin-top:12px}summary{cursor:pointer;font-weight:700}dl{margin:0}dt{font-weight:750;margin-top:12px}dd{margin:4px 0 0;color:var(--muted)}footer{margin-top:25px}@media(max-width:660px){.controls,.grid{grid-template-columns:1fr}}
+input{width:100%;padding:10px;margin-top:7px;border-radius:8px;border:1px solid #577389;background:#263649;color:#fff;font:inherit}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}.directory{margin:22px 0}.directory button{margin-right:8px;margin-top:8px}.directory button[aria-pressed=true]{background:#b6ef86;color:#172124;border-color:#b6ef86}.wide{margin-bottom:23px}.person{border-top:1px solid var(--line);padding:11px 0}.person p{margin:.2em 0}.person h3{font-size:1rem;margin:0 0 5px}.person .tag{margin-top:5px}.gaps{padding:12px;border-left:3px solid var(--accent);background:#243427}.monoscore{font-variant-numeric:tabular-nums}textarea{width:100%;display:block;margin-top:8px;background:#111821;color:#eef2f5;border:1px solid #577389;border-radius:8px;padding:10px;font:inherit}a{color:#c7f8a1} [hidden]{display:none!important}code{overflow-wrap:anywhere}.settings-active #prospect-panel,.settings-active #deals-panel{display:none!important}</style><main><header><small>GROWTHOS / ACCOUNT LAB · v0.9</small><h1>What’s the next move?</h1><p class="muted">An evidence-led workbench for a growth team. Find the right person for a new account, or map who’s involved in an existing deal.</p></header>
+<div class="directory" aria-label="GrowthOS mode"><button id="modeDeal" aria-pressed="false">Deal Mapping</button><button id="modeProspect" aria-pressed="true">Prospecting</button><button id="modeSettings" aria-expanded="false" aria-controls="integrationSettings">Settings</button></div><section id="integrationSettings" hidden aria-labelledby="integrationTitle"><small>SETTINGS</small><h2 id="integrationTitle" tabindex="-1">Integrations</h2><p class="muted">Check what’s available and how to set it up. No credentials are accepted by the HTML demo.</p><div class="chart"><article class="card"><h3>Apollo</h3><p id="apolloSetupStatus" role="status"></p><p>People Search only. No emails, phone numbers or enrichment calls.</p><button id="checkApollo" type="button">Check local setup</button> <button id="openApolloLookup" type="button">Go to Apollo lookup</button><details><summary>Set up Apollo locally on Mac</summary><ol><li>Unzip the source package and open Terminal in the extracted folder.</li><li>Use an endpoint-scoped Apollo API key you’re authorized to use. Keep it out of chat and GitHub.</li><li>In your Mac’s default zsh shell, run these lines. The first prompts for your key without showing it or putting it in command history.</li></ol><pre style="white-space:pre-wrap"><code>read -rs 'APOLLO_API_KEY?Apollo API key: '
+export APOLLO_API_KEY
+python3 growthos.py</code></pre><p>Open <code>http://127.0.0.1:8765</code>, return to Settings, and click <strong>Check local setup</strong>. Then run a lookup to test provider access. To disconnect, stop the server and run <code>unset APOLLO_API_KEY</code> in that Terminal.</p></details></article><article class="card"><h3>ZoomInfo</h3><p>Preview only. No live connector or credentials accepted.</p></article><article class="card"><h3>6sense</h3><p>Preview only. No live connector or credentials accepted.</p></article><article class="card"><h3>Public web research</h3><p id="braveSetupStatus" class="muted" role="status"></p><p>Broader name and domain research uses your own Brave Search API key on the local server. Name lookups use one search request; selecting a domain adds two more. Your provider plan governs usage and billing. Brave results are view-only in GrowthOS: they aren’t saved or included in copy/download exports.</p><details><summary>Set up public search locally</summary><p>Unzip the source package and open Terminal there. In zsh:</p><pre style="white-space:pre-wrap"><code>read -rs 'BRAVE_SEARCH_API_KEY?Brave Search API key: '
+export BRAVE_SEARCH_API_KEY
+python3 growthos.py</code></pre><p>Use <code>http://127.0.0.1:8765</code>. Never paste your provider key into chat, HTML, or GitHub.</p></details></article><article class="card"><h3>Workflow defaults</h3><div class="filters"><label>Start in<select id="startMode"><option value="prospect">Prospecting</option><option value="deal">Deal Mapping</option></select></label><label>Default prospecting pain point<select id="startPain"><option value="auto">Auto · discover from evidence</option><option value="patch">Manual patching</option><option value="audit">Compliance and audit evidence</option><option value="triage">Remediation prioritization</option></select></label><label>Default product<input id="startProduct" maxlength="180" placeholder="What do you sell?"></label></div><button id="saveDefaults" type="button">Save defaults</button> <button id="resetDefaults" type="button">Reset defaults</button><p class="muted" id="defaultsStatus" role="status"></p></article><article class="card"><h3>Data &amp; Privacy</h3><ul><li>Workflow defaults are saved in this browser, if supported.</li><li>Demo notes are held in the open page, not sent to a provider or saved on the server.</li><li>When you generate a brief on the local server, only the company name/domain and fixed research queries go to configured search providers. Your notes and product details stay in the page.</li><li>Clicking Apollo lookup sends the confirmed company domain and title filters to Apollo. No automatic lookups, contact enrichment or outreach.</li><li>API credentials are read from the local server environment and aren’t returned to the browser.</li></ul></article></div></section>
+<section id="prospect-panel">
+<small>NEW ACCOUNT / PROSPECTING</small><h2>Who should I talk to first?</h2>
+<p class="muted">Get a role-first shortlist and discovery questions. A suspected pain point is not a claim about the company.</p>
+<form id="pform" novalidate><div class="filters"><label>Company name or domain<input id="pc" placeholder="Enter a company or domain" value="" maxlength="100" required></label><label>Pain point override<select id="useCase"><option value="auto">Auto · discover from evidence</option><option value="patch">Manual patching</option><option value="audit">Compliance and audit evidence</option><option value="triage">Remediation prioritization</option></select></label></div>
+<details><summary>Optional context and product override</summary><label>What do you sell?<input id="product" value="Patch management and exposure management software" maxlength="180"></label><label>Context or signal (optional)<input id="signal" maxlength="350" placeholder="What made you suspect this pain? Put only non-confidential context here."></label></details>
+<p><button id="buildBrief" type="button">Generate prospecting brief</button> <button id="demoAxis" type="button">Axis Bank</button> <button id="demoApollo" type="button">Apollo Hospitals</button> <button id="demoReliance" type="button">Reliance Digital</button> <button id="exampleCompany" type="button">ICICI Lombard</button></p></form><div id="researchStatus" role="status" class="muted"></div><div id="companyChoices" class="directory"></div><div id="pout" aria-live="polite"></div><section class="directory" id="connector-panel"><small>OPTIONAL / BRING YOUR OWN DATA</small><h2>Provider evidence</h2><p class="muted">Provider data adds context. It does not confirm the suspected pain or anyone’s buying role.</p><div class="filters"><label>Provider preview<select id="sampleChoice"><option value="all">All three sources</option><option>Apollo</option><option>ZoomInfo</option><option>6sense</option></select></label></div><p><button id="providerSample" type="button">Load fictional sample</button></p><details><summary>Optional live Apollo setup</summary><form id="providerForm"><label>Confirm exact company domain<input id="providerDomain" value="flipkart.com" autocomplete="off" placeholder="company.com" required></label><p><button type="submit">Search Apollo for candidates</button></p></form><p class="muted">Apollo People Search is documented as 0 credits. It may return partial names, and does not return email addresses or phone numbers. Live lookup requires the local server and an authorized key. ZoomInfo and 6sense are fictional samples in this release.</p></details><p id="providerStatus" role="status"></p><div id="providerResults" class="chart"></div></section></section>
+<div id="deals-panel" hidden><section class="directory"><h2>Find an account</h2><label>Company name or domain<input id="q" type="search" placeholder="Try Microsoft, microsoft.com, or Meridian"></label><div class="filters" id="af"></div><div id="accounts" aria-label="Matching fictional accounts"></div><div id="realOptions" aria-live="polite"></div></section>
+<div id="sample"><div class="controls"><label>Scenario<select id="scenario"></select></label><label>Growth goal<select id="goal"><option value="deal">Unblock a deal</option><option value="channel">Find a growth channel</option></select></label></div>
+<div class="grid"><section><h2>Account brief</h2><div id="brief"></div></section><section><h2>Buying committee coverage</h2><div id="coverage"></div></section></div><section class="wide"><h2>Stakeholder map</h2><p class="muted">Levels describe seniority. Buying roles describe who can approve, influence or block this particular deal. Reporting lines are shown only when the fictional evidence supports them.</p><div class="filters" id="pf"></div><div id="map" aria-live="polite"></div></section>
+<h2>Ranked next steps</h2><p class="muted" id="explain">Score out of 100: goal fit (40%), evidence (30%), urgency (20%), ease (10%). Scores are a ranking aid, not predictions.</p><div id="results" class="chart" aria-live="polite"></div>
+</div><section class="wide" id="research" hidden><small>REAL COMPANY PILOT · FICTIONAL DEAL NOTES</small><h2 id="coTitle"></h2><p id="sourceStatus" class="muted" aria-live="polite"></p><button id="refresh">Refresh official sources</button><div class="grid"><section><h3>Company brief</h3><div id="coBrief"></div></section><section><h3>Public leadership</h3><div id="coPeople"></div></section></div><section><h3>Mock demo notes</h3><p class="muted">Kept only on this page. Don’t paste confidential notes. Try “Pain point: compliance management.” For a named deal role, use <code>Role: Name</code> on its own line.</p><label>Paste notes<textarea id="dealnotes" rows="6" placeholder="Technical evaluator: Jordan Lee&#10;Pilot blocked until endpoint inventory is complete."></textarea></label><p><button id="example">Load fictional example</button> <button id="mapnotes">Build deal map</button></p><p id="mapStatus" role="status" class="muted"></p><div id="coMap" tabindex="-1"></div><div id="coCandidates" class="grid" aria-label="Unverified role candidates"></div></section></section></div><footer class="muted">Prototype only. No AI calls, outreach, CRM updates, or credentials.</footer></main>
+<script>
+const actors={security:['Maya Rao · Security Lead','Confirmed demo attendee. Potential champion, not yet confirmed.'],operations:['Arun Shah · IT Operations','Inferred rollout owner. Validate with Maya.'],finance:['Budget owner · Unknown','Find out who can approve the investment. Do not assume it is the CISO.'],partner:['Nila Sen · Channel Lead','Fictional partner contact named in the channel signal.']};
+const cases=[
+['Rollout owner missing','Meridian Retail saw the product demo ten days ago. Maya asked about endpoint rollout; nobody from IT operations attended. The account is still using its existing scanner.','Demo notes: rollout ownership was the only unresolved technical question.','Partner note: a retail IT roundtable is seeking speakers.','operations',8,4],
+['Budget approval unclear','Maya says the team likes the pilot but no one has confirmed next quarter’s budget owner.','Follow-up notes: Maya requested a one-page cost and impact summary.','Partner note: a retail IT roundtable is seeking speakers.','finance',7,3],
+['Champion has gone quiet','Maya missed the last two follow-ups after flagging a shortage of implementation capacity. There is no evidence the opportunity is lost.','Email thread: a smaller pilot was discussed but not agreed.','Partner note: a retail IT roundtable is seeking speakers.','security',6,5],
+['Incumbent renewal approaching','The account is comparing alternatives before its existing tool renews. The date is in the mock notes; evaluation criteria are not.','Review notes: the incumbent renews next month and Maya asked about migration effort.','Partner note: two retailer prospects asked about migration.','operations',9,6],
+['Partner signal is strongest','The account has had an introductory demo but no buying project yet. A partner invited Meridian and comparable retailers to a joint session.','Demo notes: no timing, budget, or pilot has been agreed.','Partner email: joint session has an agreed date and interested retailers.','partner',3,9]
+];
+const plays={
+operations:['Bring IT operations into the next meeting','Maya asked about rollout. Validate Arun’s ownership and agree on a limited pilot scope.','Sales owner','Named rollout owner and next meeting booked.'],
+finance:['Confirm the budget owner','Ask Maya who can approve spend and share a one-page cost and impact brief.','Sales owner','Budget owner identified and decision date recorded.'],
+security:['Offer a smaller pilot','Ask Maya whether a short, low-lift pilot would address the capacity constraint.','Sales owner','A yes or no on the pilot and a reason.'],
+partner:['Validate buying intent before proposing a pilot','Ask Maya whether there is an active project and what would trigger evaluation.','Sales owner','A buying trigger or a decision to pause.'],
+channel:['Test a partner-led retail session','Ask the partner for an audience list and run one focused session before committing to a series.','Partner marketing','Three qualified follow-up conversations.'],
+nurture:['Send a focused nurture follow-up','Share one relevant case study and ask one question about current priorities.','Growth marketing','A reply that clarifies the account’s priority.']
+};
+function rank(i,g){const c=cases[i];const rows=[[c[4],[g==='deal'?10:3,c[5],8,7],c[2]],['channel',[g==='channel'?10:2,c[6],6,7],c[3]],['nurture',[5,5,4,9],c[2]]];return rows.map(([key,values,evidence])=>({key,values,evidence,score:values.reduce((n,x,j)=>n+x*[4,3,2,1][j],0)})).sort((a,b)=>b.score-a.score);}
+function element(tag,value,cls){const e=document.createElement(tag);if(value)e.textContent=value;if(cls)e.className=cls;return e}
+const orgs=[
+{n:'Meridian Retail',domain:'meridian.example',industry:'Retail',stage:'Post-demo',segment:'Enterprise',owner:'Asha',names:['Maya Rao','Arun Shah','Priya Menon','Leena Iyer','Vikram Das','Divya Sen','Nila Sen'],scenarios:[0,1,2,3,4],priority:'Consolidate endpoint visibility across stores.',alternative:'Existing vulnerability scanner and spreadsheets.'},
+{n:'Harborside Logistics',domain:'harborside.example',industry:'Logistics',stage:'Pilot',segment:'Mid-market',owner:'Karan',names:['Aditi Bose','Rohan Pai','Meera Joshi','Neha Kamath','Kabir Sethi','Tara Iyer','Farhan Malik'],scenarios:[0,1,3],priority:'Run a pilot across regional distribution hubs.',alternative:'Extend the current scanning contract.'},
+{n:'Cedarline Health',domain:'cedarline.example',industry:'Healthcare',stage:'Evaluation',segment:'Enterprise',owner:'Asha',names:['Ananya Nair','Ravi Shetty','Isha Jain','Anil Rao','Dev Kapoor','Rhea Shah','Zoya Menon'],scenarios:[1,2,4],priority:'Validate reporting and governance requirements for distributed sites.',alternative:'Retain the internal workflow and existing vendor.'}
+];
+const personRows=[
+['Security lead','Security','Director','Champion','Engaged','Inferred','Attended demo and asked implementation questions. Champion role is still unverified.',4],
+['IT operations lead','IT Operations','Manager','Technical evaluator','Not engaged','Inferred','Named as a possible implementation owner in follow-up notes.',5],
+['Security analyst','Security','Individual contributor','End user','Engaged','Confirmed','Pilot notes identify this analyst as a day-to-day tester.',0],
+['Procurement manager','Procurement','Manager','Procurement gatekeeper','Not engaged','Confirmed','Vendor onboarding checklist identifies procurement as the commercial gatekeeper.',null],
+['CISO','Security','Executive','Executive sponsor','Not engaged','Inferred','Listed as security executive in the fictional org directory. No evidence of sponsorship.',null],
+['VP of IT','IT Operations','Executive','Technical approver','Not engaged','Inferred','Listed in the directory. Approval authority for this project is unknown.',null],
+['Partner channel lead','Partnerships','Director','External influencer','Engaged','Confirmed','Partner correspondence identifies this person as the event owner.',null],
+['Finance approver','Finance','Executive','Economic buyer','Unknown','Unknown','No named budget owner or confirmation of signing authority.',null]
+];
+let active=0;
+const by=id=>document.getElementById(id);
+const af=[['Industry','industry'],['Segment','segment'],['CRM stage','stage'],['Owner','owner']];
+const pf=[['Department',1],['Seniority',2],['Buying role',3],['Engagement',4],['Role evidence',5]];
+function addFilters(id,spec,data,handler){const host=by(id);return spec.map(([label,key])=>{const l=element('label',label),v=element('select'),all=element('option','All');all.value='';v.append(all);[...new Set(data.map(x=>x[key]))].sort().forEach(x=>{const o=element('option',x);o.value=x;v.append(o)});l.append(v);host.append(l);v.addEventListener('change',handler);return [v,key]})}
+function directory(){const term=by('q').value.trim().toLowerCase();const shown=orgs.map((o,i)=>[o,i]).filter(([o])=>(o.n+' '+o.domain).toLowerCase().includes(term)&&accountFilters.every(([v,k])=>!v.value||v.value===o[k]));const host=by('accounts');host.replaceChildren();shown.forEach(([o,i])=>{const b=element('button',o.n);b.setAttribute('aria-pressed',String(active===i));b.addEventListener('click',()=>{active=i;setScenarios();directory()});host.append(b)});if(!shown.length){host.append(element('p','No matching fictional accounts. The last opened account remains below.','muted'));}if(shown.length&&!shown.some(([,i])=>i===active)){active=shown[0][1];setScenarios();directory()}}
+function setScenarios(){scenario.replaceChildren();orgs[active].scenarios.forEach(i=>{const op=element('option',cases[i][0]);op.value=i;scenario.append(op)});scenario.value=orgs[active].scenarios[0];render()}
+function accountText(t,o){return t.replaceAll('Meridian Retail',o.n).replaceAll('Maya',o.names[0].split(' ')[0]).replaceAll('Arun',o.names[1].split(' ')[0]).replaceAll('retail IT roundtable',o.industry.toLowerCase()+' IT roundtable').replaceAll('partner-led retail session','partner-led '+o.industry.toLowerCase()+' session').replaceAll('comparable retailers','comparable companies').replaceAll('interested retailers','interested companies').replaceAll('retailer prospects','account prospects')}
+const scenario=document.getElementById('scenario'),goal=document.getElementById('goal'),brief=document.getElementById('brief'),map=document.getElementById('map'),results=document.getElementById('results');
+function render(){
+const o=orgs[active],index=+scenario.value,c=cases[index],people=personRows.map(r=>[...r]);
+if(index===2){people[0][4]='Not engaged';people[0][6]='Missed two follow-ups after the demo. No active champion confirmed.';}
+if(index===3){people[1][4]='Engaged';people[1][5]='Confirmed';people[1][6]='Renewal review notes identify this lead as the migration evaluator.';}
+if(index===4){people[6][6]='Partner email confirms an agreed session date and interested companies.';}
+const show=people.map((r,i)=>[r,i]).filter(([r])=>memberFilters.every(([v,k])=>!v.value||r[k]===v.value));
+brief.replaceChildren(element('h3',o.n),element('p',o.industry+' · '+o.segment+' · '+o.stage+' · Owner: '+o.owner,'meta'),element('p',o.priority),element('p','Current alternative: '+o.alternative,'meta'),element('p',accountText(c[1],o)),element('p',accountText(c[2],o),'meta'),element('p',accountText(c[3],o),'meta'));
+const counts=[['Confirmed role',5,'Confirmed'],['Engaged',4,'Engaged']].map(([l,k,s])=>l+': '+people.filter(r=>r[k]===s).length+'/'+people.length);
+by('coverage').replaceChildren(element('p',counts.join(' · '),'monoscore'),element('p','Priority gap: economic buyer is unidentified. No executive sponsor is confirmed.','gaps'),element('p','The security lead attended the demo, but a champion is not confirmed. Verify sponsorship before escalating.','meta'));
+map.replaceChildren(element('p',show.length+' of '+personRows.length+' stakeholder slots','meta'));
+show.forEach(([r,i])=>{const p=element('article',null,'person');p.append(element('h3',(o.names[i]||'Unidentified')+' · '+r[0]),element('p',r[1]+' · '+r[2]+' · '+r[3],'meta'),element('span',r[4],'tag'),element('span',r[5]+' role evidence','tag'),element('p',r[6]),element('p',r[7]===null?'Reports to: not documented':'Reports to: '+o.names[r[7]],'meta'));map.append(p)});
+results.replaceChildren();
+rank(+scenario.value,goal.value).forEach((r,i)=>{const a=element('article',null,'card'+(!i?' top':''));const p=plays[r.key];a.append(element('span',(i?'Rank '+(i+1):'Top recommendation')+' · '+r.score+'/100','score'),element('h3',accountText(p[0],o)),element('p',accountText(p[1],o)),element('p','Owner: '+p[2]+' · Success: '+p[3],'meta'));const why=element('details');why.append(element('summary','Why this ranked here'),element('p',accountText(r.evidence,o)),element('p',['Goal fit','Evidence','Urgency','Ease'].map((n,j)=>n+' '+r.values[j]+'/10').join(' · '),'meta'));a.append(why);results.append(a)});
+}
+const accountFilters=addFilters('af',af,orgs,directory),memberFilters=addFilters('pf',pf,personRows,render);
+scenario.addEventListener('change',render);goal.addEventListener('change',render);by('q').addEventListener('input',directory);setScenarios();directory();
+</script><script>
+(()=>{
+const snapshot={"name":"Microsoft","domain":"microsoft.com","brief":"Microsoft develops software, cloud services, devices, and AI products. Its annual report describes three reporting segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.","report":"https://www.microsoft.com/investor/reports/ar26/index.html","leadership":"https://news.microsoft.com/source/leadership/","people":[["Satya Nadella","Chairman and Chief Executive Officer","Executive leadership"],["Amy Hood","Executive Vice President and Chief Financial Officer","Finance"],["Judson Althoff","CEO, Microsoft Commercial Business","Commercial"],["Takeshi Numoto","Executive Vice President and Chief Marketing Officer","Marketing"]],"mode":"Source snapshot checked 11 December 2026"};
+const roles=['Champion','Technical evaluator','Economic buyer','Executive sponsor','Procurement gatekeeper','End user'];
+const $=id=>document.getElementById(id);
+const e=(t,s,cls)=>{const x=document.createElement(t);if(s)x.textContent=s;if(cls)x.className=cls;return x};
+const link=(text,url)=>{const a=e('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+let current=snapshot;
+function renderPublic(){
+$('coTitle').textContent=current.name;
+$('sourceStatus').textContent=current.mode;
+$('coBrief').replaceChildren(e('p',current.brief),link('Microsoft annual report',current.report));
+$('coPeople').replaceChildren();
+current.people.forEach(([name,title,dept])=>{const box=e('div',null,'person');box.append(e('h3',name),e('p',title),e('p',dept+' · Public title only; deal role unverified','meta'),link('Official leadership directory',current.leadership));$('coPeople').append(box)});
+if(!current.people.length)$('coPeople').append(e('p','No enabled leadership entries verified on live refresh. No names were inferred.','muted'));
+}
+function showCandidates(found,pain){
+const out=$('coCandidates');out.replaceChildren();
+const matched=pain.some(x=>/\b(compliance|audit|governance|regulatory|ethics)\b/i.test(x));
+const leadership='https://news.microsoft.com/source/leadership/';
+const compliance='https://www.microsoft.com/en-us/legal/compliance';
+const report='https://www.microsoft.com/investor/reports/ar26/index.html';
+function add(role,title,why,sources,prompt){
+ const names=[...new Set(found.get(role)||[])];
+ if(names.length===1)return;
+ const card=e('section');card.append(e('small','UNVERIFIED CANDIDATE'),e('h3',role),e('p',title),e('p',why,'muted'));
+ for(const [text,url] of sources){card.append(link(text,url),e('br'))}
+ card.append(e('p','Ask: '+prompt,'gaps'));out.append(card);
+}
+add('Executive sponsor',matched?'Brad Smith · possible sponsor or routing contact':'Executive who owns the initiative · name not established',matched?'Microsoft identifies its Vice Chair and President as responsible for its ethics and compliance program, and lists Brad Smith in that role. That links him to corporate compliance, not to this specific deal.':'The right sponsor depends on the business unit and the initiative. No suitable individual was established by the notes.',matched?[['Microsoft compliance responsibilities',compliance],['Microsoft leadership directory',leadership]]:[['Microsoft leadership directory',leadership]],'Which executive is backing this initiative in your business unit?');
+add('Economic buyer','Budget owner for the affected business unit · name unknown','The annual report describes several business segments. It does not say who can approve spend for this project. The corporate CFO’s title alone is not evidence of approval authority.',[['Microsoft annual report: business segments',report]],'Who owns the budget and can approve spend for this purchase?');
+}
+let builds=0;
+function notes(showFeedback=false){
+const found=new Map(),unclassified=[],pain=[],text=$('dealnotes').value.slice(0,12000);
+for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line)continue;const signal=line.match(/^pain points?\s*(?::|was\b|were\b|is\b|are\b)\s*(.+)$/i);if(signal){pain.push(signal[1]);continue;}const p=line.indexOf(':');const role=roles.find(r=>p>0&&r.toLowerCase()===line.slice(0,p).trim().toLowerCase());const val=line.slice(p+1).trim();if(role&&val&&val.length<=100&&!/^(unknown|tbd|n\/a|none|not named)$/i.test(val)&&!/\b(maybe|might|likely|possible|potential|unknown|tbd|unconfirmed|not confirmed)\b|\?/i.test(val)){const arr=found.get(role)||[];arr.push(val);found.set(role,arr);}else{unclassified.push(line)}}
+const box=$('coMap');box.replaceChildren(e('h3','Buying committee'));
+if(pain.length){box.append(e('p','Pain point from notes: '+pain.join('; '),'gaps'));}
+for(const role of roles){const names=[...new Set(found.get(role)||[])];box.append(e('p',role+': '+(names.length===1?names[0]+' (stated in mock notes)':names.length>1?'Conflicting entries in mock notes; verify manually':'Unknown')))}
+if(unclassified.length){box.append(e('h3','Unclassified notes'));for(const s of unclassified)box.append(e('p',s,'meta'))}
+box.append(e('p','Inferred next step: '+(!found.has('Technical evaluator')||found.get('Technical evaluator').length>1?'Ask the demo contact to confirm who owns the technical evaluation.':!found.has('Economic buyer')||found.get('Economic buyer').length>1?'Ask the technical evaluator who owns budget and what evidence they need.':'Have the named evaluator and budget owner validate the pilot success criteria.')+(pain.length?' Use the stated pain point to frame the follow-up: '+pain[0]+'.':''),'gaps'));
+showCandidates(found,pain);
+if(showFeedback){builds++;const count=roles.filter(r=>new Set(found.get(r)||[]).size===1).length;$('mapStatus').textContent='Map updated ('+builds+'): '+count+' of '+roles.length+' roles stated in your notes'+(pain.length?' · '+pain.length+' pain point'+(pain.length===1?'':'s')+' captured':'')+'. Results are below.';}
+}
+function show(){current=snapshot;$('sample').hidden=true;$('research').hidden=false;renderPublic();notes()}
+function options(){const q=$('q').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[/?#]/)[0],box=$('realOptions');box.replaceChildren();if(!q){box.append(e('p','Live research pilot supports Microsoft only.','muted'));return;}if(q.length>=2&&['microsoft','microsoft corporation','microsoft.com','msft'].some(s=>s.startsWith(q))){const b=e('button','Confirm Microsoft · microsoft.com');b.addEventListener('click',show);box.append(b);}else{box.append(e('p','No real-company match in this pilot. Try microsoft.com.','muted'));}}
+$('q').addEventListener('input',options);$('accounts').addEventListener('click',()=>{$('research').hidden=true;$('sample').hidden=false});
+$('example').textContent='Add fictional example';
+$('example').addEventListener('click',()=>{const inp=$('dealnotes'), existing=inp.value.trimEnd();const sample=['Technical evaluator: Jordan Lee','End user: Nina Patel','Economic buyer: unknown','Pilot is waiting on endpoint inventory.'];const missing=sample.filter(s=>{const prefix=s.split(':')[0].toLowerCase();return !existing.split(/\r?\n/).some(line=>line.trim().toLowerCase()===s.toLowerCase()||(s.includes(':')&&line.trim().toLowerCase().startsWith(prefix+':')));});inp.value=[existing,...missing].filter(Boolean).join('\n');notes(true);});
+$('mapnotes').addEventListener('click',()=>notes(true));
+$('refresh').addEventListener('click',async()=>{if(location.protocol==='file:'){$('sourceStatus').textContent='Offline snapshot. Start the included local server to try live refresh.';return;}const b=$('refresh');b.disabled=true;$('sourceStatus').textContent='Checking official Microsoft sources…';try{const r=await fetch('/api/research?domain=microsoft.com');if(!r.ok)throw new Error();current=await r.json();renderPublic();}catch{$('sourceStatus').textContent='Refresh unavailable. Still showing the labeled snapshot.';}finally{b.disabled=false;}});
+options();
+})();
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(t,s,c)=>{const x=document.createElement(t);x.textContent=s;if(c)x.className=c;return x};
+const ref=(s,u)=>{const x=el('a',s);x.href=u;x.target='_blank';x.rel='noopener noreferrer';return x};
+const qs={
+ops:['IT Operations / Endpoint Engineering','Likely to own deployment windows, exceptions and patch execution.','How do your IT and security teams coordinate patching when a critical vulnerability comes up?'],
+sec:['Vulnerability Management / Security Operations','Likely to prioritize exposures and track remediation across teams.','What does the handoff from a prioritized finding to a patch or exception look like today?'],
+grc:['IT Compliance / Security GRC','Likely to define evidence requirements and follow up on gaps or exceptions.','How do you gather evidence that critical patches were applied by the required date?'],
+risk:['Security leadership','Potential sponsor for a cross-team change, after you identify the operational owner.','Which team owns improving patch accountability across business units?']
+};
+qs.discover=['IT Operations / Security Program Owner','Start with whoever can explain how this workflow is owned today. No account-specific problem has been confirmed.','Which team owns patching and remediation today, and where, if anywhere, does the process slow down?'];
+const order={discover:['discover','sec','grc'],patch:['ops','sec','grc'],audit:['grc','ops','sec'],triage:['sec','ops','risk']};
+const source='https://corporate.flipkart.net/about-us';
+const appointment='https://stories.flipkart.com/announcement/flipkart-strengthens-governance-leadership-with-the-appointment-of-jane-duke-as-chief-ethics-and-compliance-officer';
+const iso='https://stories.flipkart.com/announcement/flipkart-earns-iso-iec-27001-2022-recertification-reinforcing-its-commitment-to-information-security';
+function mode(p){$('prospect-panel').hidden=!p;$('deals-panel').hidden=p;$('modeProspect').setAttribute('aria-pressed',String(p));$('modeDeal').setAttribute('aria-pressed',String(!p))}
+function brief(out,{company,product,use,signal,flip,evidence,autoTopic,icici,demo,leadOverride}){
+ const choice=(order[use]||order.patch), role=leadOverride||qs[choice[0]], follow=qs[choice[1]];
+ const cases={discover:['No pain identified; start with discovery','Only send material after the prospect confirms a relevant need.'],patch:['Manual patching','A rollout checklist covering change windows, rollback, and exceptions.'],audit:['Compliance and audit evidence','A sample report showing patch status, exceptions, and audit evidence.'],triage:['Remediation prioritization','A sample handoff showing ownership and due dates for prioritized findings.']};
+ const [pain,defaultAsset]=cases[use]||cases.patch;
+ const asset=leadOverride&&demo?demo.asset:defaultAsset;
+ const facts=flip
+  ? ['Flipkart reported ISO/IEC 27001 recertification. This is public context, not proof of a patching or compliance gap.', 'Source: '+iso]
+  : ['No verified public profile was used for this account. Use the role recommendations as research leads, not an org chart.'];
+ if(demo){facts.length=0;for(const [fact,url] of demo.facts)facts.push(fact,'Source: '+url);if(demo.scope)facts.push(demo.scope);for(const [name,title,qualifier,url] of demo.people)facts.push('Routing lead: '+name+' · '+title+'. '+qualifier,'Role source: '+url);if(!demo.people.length)facts.push('No named operational owner verified.');}
+ if(evidence?.web){facts.push('Confirmed search scope: '+evidence.web.domain+' (not proof of a pain point).','Research retrieved: '+evidence.web.checked_at);
+  for(const s of evidence.web.records.slice(0,3))facts.push('Indexed source preview: '+s.title+' · '+s.excerpt,'Source: '+s.url);
+  for(const person of evidence.web.people)facts.push('Possible routing contact: '+person.name+' · '+person.title+'. Verify current title and scope.','Role source: '+person.url);
+ }else if(evidence){facts.push('Public profile excerpt: '+evidence.excerpt,'Wikipedia source: '+evidence.source);if(evidence.domain_source)facts.push('Wikidata-listed website: '+evidence.domains.join(', '),'Wikidata source: '+evidence.domain_source);}
+ if(evidence&&!flip)facts.shift();
+ if(icici){facts.length=0;facts.push(...icici.facts,'Annual report: '+icici.report,'Technology routing contact: Girish Nayak, Chief – Enterprise AI & Technology (listed in October 2026). Operational ownership is not verified.','Role source: '+icici.girish);if(use==='audit')facts.push('Compliance routing contact: Amit Kushwaha, Head Legal and Chief Compliance Officer. Do not assume he owns cyber audit evidence.','Role source: '+icici.amit);}
+ if(flip&&use==='audit'){facts.push('Possible routing contact: Jane Duke, Chief Ethics & Compliance Officer, as listed by Flipkart. Not a verified IT audit owner or buyer.','Source: '+appointment)}
+ const lines=[
+  'PROSPECTING BRIEF | '+company, '',
+  'Product: '+product, (use==='discover'?'Pain status: no pain confirmed.':'Pain hypothesis: '+pain+' (not confirmed)'),...(autoTopic?['Why this topic: '+autoTopic+'; this is context, not proof of a problem.']:[]),
+  ...(signal?['User-supplied signal (not verified): '+signal]:[]),'',
+  'START HERE: Find the '+role[0]+' lead.',
+  'Why: '+role[1],
+  'Named operational owner: not verified.',
+  'Opening question: '+role[2],'',
+  'EVIDENCE AND LIMITS', ...facts, '',
+  'NEXT MOVE',
+  '1. Confirm who owns this workflow and whether the pain is real.',
+  '2. If another team owns it, ask for an introduction to '+follow[0]+'.',
+  '3. If the pain is confirmed, offer: '+asset
+ ];
+ const text=lines.join('\n');
+ const card=el('section','','wide');card.setAttribute('aria-label','One-page prospecting brief');
+ const copy=el('button','Copy brief');copy.type='button';
+ const save=el('button','Download brief');save.type='button';
+ const message=el('p','','muted');message.setAttribute('role','status');
+ const box=document.createElement('textarea');box.readOnly=true;box.value=text;box.rows=13;box.setAttribute('aria-label','Prospecting brief text');
+ copy.addEventListener('click',async()=>{
+  try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(text);message.textContent='Brief copied.'}
+  catch{box.focus();box.select();try{if(document.execCommand('copy')){message.textContent='Brief copied.';return}}catch{}message.textContent='Text selected. Press Command+C or Ctrl+C to copy.'}
+ });
+ save.addEventListener('click',()=>{const blob=new Blob([text+'\n'],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=(company.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account')+'-prospecting-brief.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);message.textContent='Brief download started.'});
+ if(evidence?.web){
+ const viewOnly=el('div','','muted');viewOnly.append(el('p','Live Brave results are for on-screen review only. Copy, download, and draft export are disabled for this brief.'));
+ const shown=el('pre',text);shown.style.whiteSpace='pre-wrap';
+ card.append(el('small','LIVE RESEARCH PREVIEW'),el('h2','One-page Prospecting Brief'),viewOnly,shown);
+ out.prepend(card);return;
+}
+const actions=el('div','','directory');actions.append(copy,save);
+ card.append(el('small','READY FOR HANDOFF'),el('h2','One-page Prospecting Brief'),el('p','Copy into HubSpot or your team notes. GrowthOS doesn’t send or sync it.', 'muted'),actions,message,box);
+ out.prepend(card);
+}
+const demoPacks=[{"key":"axis","name":"Axis Bank","query":"Axis Bank","domain":"axis.bank.in","aliases":["axis bank","axis bank limited","axisbank","axis.bank.in","axisbank.com"],"use":"triage","lead":"Vulnerability Management / Information Security","why":"Start with the team that can explain how assessment findings are assigned and verified across IT.","ask":"How do you track remediation from assessment finding to closure, and who verifies it across IT teams?","asset":"A sample remediation workflow with owners, due dates, exceptions, and closure evidence.","facts":[["Axis Bank’s FY2026 report describes risk-based vulnerability assessments and tracking of remediation.","https://www.axis.bank.in/annual-reports/2025-2026/pdf/Value%20creation%20by%20the%20Bank.pdf#page=15"]],"people":[["Avinash Raghavendra","Group Head, IT & Retail Operations","Executive routing contact; not the confirmed remediation owner or buyer.","https://www.axis.bank.in/about-us"],["Anuranjan Kumar","Group Head, Chief Compliance Officer","Possible compliance routing contact; not the confirmed owner of cyber audit evidence.","https://www.axis.bank.in/about-us"]]},{"key":"apollo","name":"Apollo Hospitals Enterprise","query":"Apollo Hospitals","domain":"apollohospitals.com","aliases":["apollo hospitals","apollo hospital","apollo hospitals group","apollo hospital groups","apollo hospitals enterprise","apollo hospitals enterprise limited","apollohospitals.com"],"use":"audit","lead":"Group Information Security / Security GRC","why":"Start with the team that coordinates security controls and evidence with hospital IT; confirm who owns the process at group and site level.","ask":"How do group security and individual hospitals gather patch or exception evidence without disrupting clinical operations?","asset":"An example audit-evidence view for multiple sites, with exception ownership and change-window context.","facts":[["Apollo describes CIO-led cybersecurity governance and a certified information-security management system in its FY2025 sustainability report.","https://www.apollohospitals.com/sites/default/files/2025-08/apollo-esg_270825_interactive.pdf#page=31"],["Apollo describes connected care across wards, ICUs, homes, and ambulances.","https://www.apollohospitals.com/digital-transformation-and-ai-better-care"]],"people":[["Ashok Somuveerappan","CIO listed in FY2025 annual report","Dated executive routing lead. Verify the current title before outreach; no operational owner is confirmed.","https://mediacdn.apollohospitals.com/sites/default/files/2025-08/annual-report_2025--1---1-.pdf#page=53"]]},{"key":"reliance","name":"Reliance Digital (Reliance Retail)","query":"Reliance Digital","domain":"reliancedigital.in","aliases":["reliance","reliance group","reliance industries","ril.com","reliance digital","reliance retail","reliancedigital.in","relianceretail.com"],"use":"patch","lead":"Reliance Retail Store IT / Endpoint Operations","why":"Scope the conversation to the electronics store format, then find who coordinates changes across sites. Don’t assume group IT owns store endpoints.","ask":"Who owns endpoint changes across Reliance Digital stores, and how do they handle maintenance windows and exceptions at different sites?","asset":"A limited-store rollout checklist with change windows, rollback, and exception handling.","facts":[["Reliance Industries’ FY2026 retail overview identifies Digital and MyJio as distinct consumer-electronics store formats operated by Reliance Retail.","https://www.ril.com/ar2025-26/retail.html"],["Reliance Retail’s brand profile describes Reliance Digital’s multi-location electronics retail footprint.","https://www.relianceretail.com/reliance-digital.html"]],"people":[],"scope":"The demo scopes Reliance Group to its Reliance Digital retail business."}];
+function findDemo(s){const k=s.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'').replace(/\s+/g,' ');return demoPacks.find(d=>d.aliases.includes(k))||null}
+function firstTouch(out,product,role,demo){
+ const card=el('section','','wide');card.setAttribute('aria-label','Editable first-touch draft');
+ const box=document.createElement('textarea');box.rows=6;box.setAttribute('aria-label','Edit first-touch draft');
+ const productLine=product?('I work with teams on '+product+'. '):'';
+ box.value='Hi [First name],\n\n'+productLine+(demo?'I’m trying to find the right person to discuss this at '+demo.name+'. ':'I’m trying to find the right person to discuss this. ')+role[2]+'\n\nIf this sits with another team, would you point me in the right direction?';
+ const copy=el('button','Copy draft');copy.type='button';
+ const notice=el('p','','muted');notice.setAttribute('role','status');
+ copy.addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(box.value);notice.textContent='Draft copied.';}catch{box.focus();box.select();try{if(document.execCommand('copy')){notice.textContent='Draft copied.';return}}catch{}notice.textContent='Draft selected. Press Command+C or Ctrl+C.'}});
+ card.append(el('h2','First-touch draft'),el('p','Edit before you send. GrowthOS doesn’t contact anyone.','muted'),box,copy,notice);
+ out.append(card);
+}
+const iciciPack={"name":"ICICI Lombard General Insurance","domain":"icicilombard.com","facts":["ICICI Lombard’s FY2026 annual report describes a vulnerability management program and periodic independent review of information-security controls.","That establishes a reason to ask about remediation and audit evidence. It does not establish manual patching, a control gap, or buying intent."],"report":"https://www.icicilombard.com/docs/default-source/financial-information/annual-report-fy2026.pdf#page=157","girish":"https://www.icicilombard.com/docs/default-source/financial-information/final-icici-lombard-earnings-call-script_h1fy2027.pdf#page=2","amit":"https://www.icicilombard.com/investor-relations"};
+function iciciMatch(s){return /^(?:icici\s+lombard(?:\s+general)?(?:\s+insurance)?(?:\s+company)?(?:\s+limited)?|(?:https?:\/\/)?(?:www\.)?icicilombard\.com\/?$)$/i.test(s.trim())}
+let researched=null, researchedFor='', researchVersion=0;
+function currentEvidence(){return researchedFor===$('pc').value.trim()?researched:null}
+async function picked(row,q){
+const ticket=researchVersion;
+if(row.provider==='Brave'){
+ $('companyChoices').replaceChildren();
+ const domain=row.domains[0];$('researchStatus').textContent='Researching public pages on '+domain+'…';
+ $('providerDomain').value=domain;
+ try{
+  const res=await fetch('/api/company-evidence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domain,use_case:$('useCase').value})});
+  const data=await res.json();
+  if(ticket!==researchVersion||q!==$('pc').value.trim())return;
+  if(!res.ok)throw Error(data.message);
+  if(!data.records.length){$('researchStatus').textContent='No usable pages found on '+domain+'. Keep the discovery brief.';return}
+  researched={...row,excerpt:'',source:'',topics:data.topics,web:data};
+  researchedFor=q;
+  $('researchStatus').textContent='Research found '+data.records.length+' indexed pages on '+domain+'. Open the linked sources to verify context.';
+  render();return;
+ }catch(e){if(ticket===researchVersion&&q===$('pc').value.trim())$('researchStatus').textContent='Company web research unavailable. '+(e.message||'')+' Your discovery brief is still available.';return;}
+}
+researched=row;researchedFor=q;$('companyChoices').replaceChildren();$('researchStatus').textContent='Public profile matched: '+row.company+'. Listed website: '+(row.domains.join(', ')||'not available')+'.';if(row.domains.length===1)$('providerDomain').value=row.domains[0];render()}
+async function lookup(event){
+event.preventDefault();
+const q=$('pc').value.trim(),ticket=++researchVersion;
+researched=null;researchedFor='';$('companyChoices').replaceChildren();render();
+const stat=$('researchStatus');
+const demo=findDemo(q);
+if(demo){stat.textContent='Showing the sourced offline example for '+demo.name+'. No provider was called.';return}
+if(q.length<2){stat.textContent='Enter a company name or domain.';return}
+if(iciciMatch(q)){stat.textContent='Brief generated for '+iciciPack.name+' using an included, sourced company profile.';return}
+if(location.origin!=='http://127.0.0.1:8765'){stat.textContent='Standalone mode. This brief uses built-in sources or role-only guidance. Start the source ZIP’s local server to search public profiles.';return}
+stat.textContent='Checking public company profiles…';
+try{
+const r=await fetch('/api/public-company',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+const x=await r.json();
+if(ticket!==researchVersion||q!==$('pc').value.trim())return;
+if(!r.ok)throw Error(x.message);
+if(x.auto&&x.candidates.length===1){picked(x.candidates[0],q);return}
+if(!x.candidates.length){stat.textContent='No matching public company profile was verified. Use the discovery brief below or try the company domain.';return}
+stat.textContent='Select the right company before using its sources.';
+for(const row of x.candidates){const b=el('button',(row.candidate_label||row.company)+' · '+(row.domains.join(', ')||'website not listed'));b.type='button';b.addEventListener('click',()=>{if(ticket===researchVersion&&q===$('pc').value.trim())picked(row,q)});$('companyChoices').append(b);}
+}catch{if(ticket===researchVersion&&q===$('pc').value.trim())stat.textContent='Public search unavailable. Your discovery brief is still ready.';}
+}
+
+function render(){
+const c=$('pc').value.trim(),p=$('product').value.trim()||'Patch management and exposure management software',chosen=$('useCase').value,signal=$('signal').value.trim(),out=$('pout');out.replaceChildren();
+if(!c)return;
+const flip=/^(flipkart( group| internet( private limited)?)?|(?:(?:https?:\/\/)?(?:www\.)?)flipkart\.com\/?|(?:https?:\/\/)?corporate\.flipkart\.net\/?|(?:https?:\/\/)?stories\.flipkart\.com\/?)$/i.test(c);
+const demo=findDemo(c),icici=iciciMatch(c)?iciciPack:null,evidence=currentEvidence(),topic=evidence?.topics?.[0],use=chosen==='auto'?(demo?demo.use:icici?'triage':topic?.key||(flip?'audit':'discover')):chosen,autoTopic=chosen==='auto'?(demo?'Public material makes this a relevant topic to explore':icici?'ICICI Lombard describes an existing vulnerability management program':topic?'Public source preview mentions '+topic.phrase:flip?'Flipkart reports an information-security certification':''):'';
+const leadOverride=demo&&use===demo.use?[demo.lead,demo.why,demo.ask]:null;
+$('useCase').effectiveUse=use;
+const company=demo?.name||icici?.name||evidence?.company||(flip?'Flipkart':c),header=el('div','','card');header.append(el('h3',company+' · Prospecting brief'),el('p','Product context: '+p,'meta'),el('p',use==='discover'?'No pain is verified. Start with a discovery question.':'Pain point status: hypothesis, not confirmed at this account.','gaps'));
+if(autoTopic)header.append(el('p',autoTopic+'; this is not evidence of a problem.','muted'));
+if(evidence?.web){
+ const sources=el('div','','directory');sources.append(el('h3','Public-source research'),el('p','Search index excerpts, not independently verified full-page evidence.','muted'));
+ for(const s of evidence.web.records){const x=el('div','','person');x.append(ref(s.title,s.url),el('p',s.excerpt));sources.append(x)}
+ const names=el('div','','directory');names.append(el('h3','Possible routing contacts'));
+ if(!evidence.web.people.length)names.append(el('p','No reliably named person was found in these results. Use the role shortlist.'));
+ for(const p of evidence.web.people){const x=el('div','','person');x.append(el('h3',p.name+' · '+p.title),el('p',p.label,'muted'),ref('Verify the source and title',p.url));names.append(x)}
+ header.append(sources,names);
+}else if(evidence)header.append(el('p',evidence.excerpt,'muted'),ref('Public company profile',evidence.source));
+if(signal)header.append(el('p','Your signal (not verified): '+signal,'meta'));
+if(flip){header.append(el('p','Public signal: Flipkart has reported ISO/IEC 27001 recertification. That makes security governance a reasonable topic, but does not show a patching issue.','muted'),ref('Flipkart security announcement',iso));}else if(demo){if(demo.scope)header.append(el('p',demo.scope,'muted'));for(const [fact,url] of demo.facts)header.append(el('p',fact),ref('Official public source',url));}else if(icici){header.append(...icici.facts.map(x=>el('p',x,'muted')),ref('ICICI Lombard annual report',icici.report));}else if(!evidence){header.append(el('p','No public profile was used for this company. The shortlist is role-based, not a verified company org chart.','muted'));}
+out.append(header);
+const cards=el('div','','chart directory');(order[use]||order.patch).forEach((k,i)=>{const x=!i&&leadOverride?leadOverride:qs[k],card=el('article','',i?'card':'card top');
+card.append(el('span',i===0?'Start here':'Next contact','score'),el('h3',x[0]),el('p',x[1]),el('p','Named operational owner: not verified','meta'),el('p','Ask: '+x[2],'gaps'));cards.append(card);});
+out.append(cards);
+if(flip&&use==='audit'){const x=el('article','','card');x.append(el('span','SOURCED LEAD · NOT A CONFIRMED BUYER','score'),el('h3','Jane Duke · Chief Ethics & Compliance Officer'),el('p','Flipkart lists her as its Chief Ethics & Compliance Officer. That makes her a possible routing contact for enterprise governance, not a verified owner of IT audit evidence, patching, or budget.'),ref('Flipkart leadership',source),el('br',''),ref('Flipkart appointment announcement',appointment));out.append(x);}
+out.append(el('p','Nothing was sent. Confirm scope, ownership and the pain before pitching your product.','muted'));
+if(icici){const x=el('article','','card');x.append(el('small','SOURCED ROUTING CONTACTS · NOT VERIFIED OWNERS'),el('h3','Girish Nayak · Chief – Enterprise AI & Technology'),el('p','A senior technology leader who may route you to remediation operations; no public source here identifies him as the operational owner or buyer.'),ref('ICICI Lombard October 2026 earnings call',icici.girish));if(use==='audit')x.append(el('h3','Amit Kushwaha · Head Legal and Chief Compliance Officer'),el('p','Possible compliance routing contact, not a verified cyber audit owner.'),ref('ICICI Lombard investor relations',icici.amit));out.append(x);}
+if(demo){const routes=el('section','','wide');routes.append(el('h2','Routing contacts'));if(demo.people.length){for(const [name,title,qualifier,url] of demo.people){const row=el('div','','person');row.append(el('h3',name+' · '+title),el('p',qualifier,'muted'),ref('Public title source',url));routes.append(row);}}else{routes.append(el('p','No named operational owner was verified. Start with the business-unit role above.'));}out.append(routes);}
+brief(out,{company,product:p,use,signal,flip,evidence,autoTopic,icici,demo,leadOverride});
+if(demo&&!evidence?.web)firstTouch(out,p,leadOverride||qs[(order[use]||order.patch)[0]],demo);
+
+}
+$('modeProspect').addEventListener('click',()=>mode(true));$('modeDeal').addEventListener('click',()=>mode(false));
+$('pform').addEventListener('submit',lookup);
+const submit=()=>$('pform').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+$('buildBrief').addEventListener('click',submit);
+$('pc').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();submit()}});
+$('pc').addEventListener('input',()=>{researchVersion++;researched=null;researchedFor='';$('companyChoices').replaceChildren();$('pout').replaceChildren();$('researchStatus').textContent='Company changed. Generate a new brief.';});
+for(const [id,key] of [['demoAxis','axis'],['demoApollo','apollo'],['demoReliance','reliance']]){$(id).addEventListener('click',()=>{const d=demoPacks.find(x=>x.key===key);$('pc').value=d.query;$('useCase').value='auto';$('signal').value='';submit();$('providerDomain').value=d.domain;});}
+$('exampleCompany').addEventListener('click',()=>{$('pc').value='ICICI Lombard Insurance';submit();});$('useCase').addEventListener('change',()=>render());render();
+})();
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const node=(t,s,c)=>{const x=document.createElement(t);if(s)x.textContent=s;if(c)x.className=c;return x};
+const kinds={person:'Candidate',company:'Company context',signal:'Account signal'};
+const adapters={
+Apollo:{sample:[{type:'person',title:'Example A · IT Operations Director',detail:'Illustrates a title match; not a real prospect.'}],lookup:async(domain,use)=>{const r=await fetch('/api/providers/apollo/people',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domain,use_case:use})});const j=await r.json();if(!r.ok)throw new Error(j.message||'Apollo lookup failed.');return j.records;}},
+ZoomInfo:{sample:[{type:'company',title:'Example company · enterprise retail',detail:'Illustrates industry, company size, and business-unit context.'}]},
+'6sense':{sample:[{type:'signal',title:'Example account signal · security governance',detail:'Account-level context only. It does not identify a person or validate a patch-management problem.'}]}
+};
+let requestId=0;
+function draw(rows){const out=$('providerResults');out.replaceChildren();for(const r of rows){const box=node('article',null,'card');box.append(node('small',r.source+' · '+(r.sample?'FICTIONAL SAMPLE':r.domain)),node('h3',(kinds[r.type]||'Evidence')+': '+r.title),node('p',r.detail),node('p',r.sample?'Sample only · no lookup · no credits used':'Retrieved '+new Date(r.fetched_at).toLocaleString()+' · 0 Apollo search credits · confirm current employer before outreach','meta'));out.append(box)}}
+$('providerSample').addEventListener('click',()=>{requestId++;$('providerStatus').textContent='Fictional preview. No provider was contacted.';draw(Object.entries(adapters).filter(([source])=>$('sampleChoice').value==='all'||source===$('sampleChoice').value).flatMap(([source,a])=>a.sample.map(r=>({...r,source,sample:true}))))});
+$('providerForm').addEventListener('submit',async ev=>{
+ev.preventDefault();const ticket=++requestId,status=$('providerStatus'),domain=$('providerDomain').value.trim().toLowerCase().replace(/^www\./,'');
+draw([]);
+if(!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)||domain.length>253){status.textContent='Enter a bare company domain, such as flipkart.com.';return}
+if(location.protocol==='file:'){status.textContent='Live lookup is unavailable in the standalone file. Start the local server in the source ZIP; samples work here.';return}
+const b=$('providerForm').querySelector('button[type=submit]');b.disabled=true;status.textContent='Looking up '+domain+' in Apollo…';
+try{const results=await adapters.Apollo.lookup(domain,(()=>{const use=$('useCase').effectiveUse||$('useCase').value;if(use==='discover'||use==='auto')throw new Error('Choose a pain point before using Apollo title filters.');return use})());if(ticket!==requestId)return;draw(results);status.textContent=results.length?results.length+' Apollo match'+(results.length===1?'':'es')+' for '+domain+'.':'No usable Apollo matches for '+domain+'. Keep the role-based shortlist.';}
+catch(e){if(ticket===requestId)status.textContent=e.message||'Lookup unavailable. Keep the role-based shortlist.';}
+finally{b.disabled=false}
+});
+function clear(){requestId++;draw([]);$('providerStatus').textContent='';}
+$('providerDomain').addEventListener('input',clear);$('useCase').addEventListener('change',clear);
+$('pform').addEventListener('submit',()=>{const c=$('pc').value.trim();const domain=c.match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9.-]+\.[a-z]{2,63})\/?$/i);$('providerDomain').value=domain?domain[1].toLowerCase():/^flipkart$/i.test(c)?'flipkart.com':/^icici\s+lombard/i.test(c)?'icicilombard.com':'';clear();});
+})();
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const status=$('apolloSetupStatus');
+const local=location.origin==='http://127.0.0.1:8765';
+let checkSeq=0;
+async function check(){
+const id=++checkSeq;
+if(!local){status.textContent='Standalone demo · not connected. See local setup below.';$('braveSetupStatus').textContent='Standalone mode · public search not connected.';return}
+status.textContent='Checking the local server…';
+try{const r=await fetch('/api/providers/status',{headers:{'X-GrowthOS-Local':'1'}});if(!r.ok)throw Error();
+const x=await r.json();if(id!==checkSeq)return;
+$('braveSetupStatus').textContent=x.brave==='configured'?'Brave Search key configured. Run a search to verify access.':'No Brave Search key configured. Wikimedia/role-based fallback only.';
+status.textContent=x.apollo==='configured'?'Key configured on the local server. Apollo access is not verified until a lookup succeeds.':'Not configured · no Apollo API key on the local server.';
+}catch{if(id===checkSeq)status.textContent='Could not read the local setup status. No credential was sent.';}
+}
+function open(on){$('integrationSettings').hidden=!on;document.body.classList.toggle('settings-active',on);$('modeSettings').setAttribute('aria-expanded',String(on));if(on){$('integrationTitle').focus();check()}}
+$('modeSettings').addEventListener('click',()=>open($('integrationSettings').hidden));
+$('modeProspect').addEventListener('click',()=>open(false));$('modeDeal').addEventListener('click',()=>open(false));
+$('checkApollo').addEventListener('click',check);
+$('openApolloLookup').addEventListener('click',()=>{$('modeProspect').click();$('providerForm').closest('details').open=true;$('providerDomain').focus();});
+
+const key='growthos.workflow.v051';
+const state={mode:'prospect',pain:'auto',product:'Patch management and exposure management software'};
+try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&['prospect','deal'].includes(x.mode)&&['auto','patch','audit','triage'].includes(x.pain))Object.assign(state,x)}catch{}
+function sync(){ $('startMode').value=state.mode;$('startPain').value=state.pain;$('startProduct').value=state.product||'Patch management and exposure management software';$('product').value=$('startProduct').value;$('useCase').value=state.pain;$('useCase').dispatchEvent(new Event('change')); }
+sync();if(state.mode==='deal')$('modeDeal').click();
+$('saveDefaults').addEventListener('click',()=>{state.mode=$('startMode').value;state.pain=$('startPain').value;state.product=$('startProduct').value.trim()||'Patch management and exposure management software';sync();try{localStorage.setItem(key,JSON.stringify(state));$('defaultsStatus').textContent='Saved in this browser. The starting workflow applies the next time you open GrowthOS.'}catch{$('defaultsStatus').textContent='Browser storage is unavailable. The new pain point applies to this session only.'}});
+$('resetDefaults').addEventListener('click',()=>{state.mode='prospect';state.pain='auto';state.product='Patch management and exposure management software';sync();try{localStorage.removeItem(key);$('defaultsStatus').textContent='Saved defaults reset.'}catch{$('defaultsStatus').textContent='Defaults reset for this session.'}});
+})();
+</script></html>
